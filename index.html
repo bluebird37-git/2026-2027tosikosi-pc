@@ -3,240 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>2026→2027 除夜の鐘シンセサイザー＆カウントダウン</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mincho: ['"Shippori Mincho"', 'serif'],
-          },
-          colors: {
-            indigoDeep: '#060a18',
-            indigoMid: '#0d1630',
-            goldBell: '#f5c451',
-            neonCyan: '#22f3ff',
-          },
-        },
-      },
-    };
-  </script>
+  <title>2026→2027 除夜の鐘シンセサイザー</title>
   <style>
     :root {
-      --bg-deep: #060a18;
+      --bg: #060a18;
+      --panel: #0c152e;
+      --card: #070e22;
+      --border: rgba(245, 196, 81, 0.25);
       --gold: #f5c451;
+      --cream: #fff3c4;
       --cyan: #22f3ff;
+      --text: #eef4ff;
+      --muted: #93a3c2;
+      --danger: #ff6b7a;
     }
-
-    body {
-      background-color: var(--bg-deep);
-      color: #eef4ff;
-      font-family: 'Inter', 'Shippori Mincho', sans-serif;
-      overflow-x: hidden;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100svh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
     }
-
-    .wa-cyber-bg {
-      background-image:
-        radial-gradient(circle at 50% 18%, rgba(245, 196, 81, 0.14), transparent 45%),
-        radial-gradient(circle at 82% 72%, rgba(34, 243, 255, 0.12), transparent 42%),
-        linear-gradient(to bottom, #050814, #0a1229 55%, #050814);
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 22px 18px 48px; display: flex; flex-direction: column; gap: 16px; }
+    header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 14px; border-radius: 999px;
+      border: 1px solid rgba(245,196,81,0.4); background: rgba(245,196,81,0.1); color: var(--gold); font-size: 12px;
     }
-
-    .cyber-grid {
-      background-size: 48px 48px;
-      background-image:
-        linear-gradient(to right, rgba(34, 243, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(245, 196, 81, 0.05) 1px, transparent 1px);
-      mask-image: radial-gradient(ellipse at center, black 35%, transparent 82%);
+    h1 { margin: 0; font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif; font-size: clamp(26px, 3.8vw, 42px); color: var(--cream); }
+    .sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+    .cd-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+    .cd-card { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 14px 8px; text-align: center; }
+    .cd-card.sec { border-color: rgba(34,243,255,0.4); }
+    .cd-num { font-family: "Hiragino Mincho ProN", "Yu Mincho", monospace; font-size: clamp(28px, 4vw, 48px); font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; line-height: 1.05; }
+    .cd-card.sec .cd-num { color: var(--cyan); }
+    .cd-label { margin-top: 6px; font-size: 11px; letter-spacing: 0.2em; color: var(--muted); }
+    .bonno-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px 20px; border-radius: 16px; border: 1px solid rgba(34,243,255,0.22); background: var(--card);
     }
-
-    @keyframes bell-swing {
-      0% { transform: rotate(0deg) scale(1); }
-      12% { transform: rotate(-6deg) scale(1.03); }
-      28% { transform: rotate(5deg) scale(1.02); }
-      46% { transform: rotate(-3deg) scale(1.01); }
-      68% { transform: rotate(1.5deg) scale(1); }
-      100% { transform: rotate(0deg) scale(1); }
+    .bonno-tag { font-size: 12px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+    .bonno-text { flex: 1; font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif; font-size: clamp(15px, 1.9vw, 20px); color: var(--cream); }
+    .bonno-count { font-family: monospace; color: var(--cyan); white-space: nowrap; }
+    .layout { display: grid; grid-template-columns: 390px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .cd-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .cd-grid .cd-card:last-child { grid-column: span 2; }
+      .bonno-banner { flex-direction: column; align-items: flex-start; gap: 4px; }
     }
-
-    .bell-struck {
-      animation: bell-swing 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+    .bell-area { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .bell-stage { width: 100%; display: flex; flex-direction: column; align-items: center; cursor: pointer; padding: 4px 0; }
+    .bell-svg { width: 220px; height: auto; overflow: visible; }
+    .bell-body { transform-origin: 120px 26px; will-change: transform; }
+    .bell-stage.ringing .bell-body { animation: bellSwing 1.1s ease-out; }
+    .mallet { transform-origin: 204px 128px; will-change: transform; }
+    .bell-stage.ringing .mallet { animation: malletHit 0.5s ease-out; }
+    .ripple { fill: none; stroke: var(--gold); stroke-width: 2; opacity: 0; transform-origin: 120px 116px; will-change: transform, opacity; }
+    .bell-stage.ringing .ripple { animation: rippleOut 1.1s ease-out; }
+    @keyframes bellSwing {
+      0% { transform: rotate(0deg); } 20% { transform: rotate(-6deg); } 45% { transform: rotate(4.5deg); } 70% { transform: rotate(-2deg); } 100% { transform: rotate(0deg); }
     }
-
-    @keyframes pulse-ring {
-      0% { transform: scale(0.85); opacity: 0.75; }
-      100% { transform: scale(1.9); opacity: 0; }
-    }
-
-    .shockwave {
-      animation: pulse-ring 1.3s ease-out forwards;
-    }
-
-    .bonno-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .bonno-scroll::-webkit-scrollbar-track {
-      background: rgba(13, 22, 48, 0.6);
-      border-radius: 9999px;
-    }
-    .bonno-scroll::-webkit-scrollbar-thumb {
-      background: rgba(245, 196, 81, 0.45);
-      border-radius: 9999px;
-    }
+    @keyframes malletHit { 0% { transform: rotate(0deg); } 35% { transform: rotate(-26deg) translateX(-10px); } 100% { transform: rotate(0deg); } }
+    @keyframes rippleOut { 0% { opacity: 0.7; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.4); } }
+    .bell-tap { font-size: 12px; color: var(--gold); letter-spacing: 0.12em; }
+    .row { display: flex; gap: 8px; width: 100%; }
+    .row > * { flex: 1; min-width: 0; }
+    button, input { font: inherit; }
+    .btn { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: #091229; color: var(--text); cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn.primary { background: var(--gold); color: #090e1c; border-color: var(--gold); }
+    .btn.cyan { background: rgba(34,243,255,0.14); color: var(--cyan); border-color: rgba(34,243,255,0.45); }
+    .btn.danger { background: rgba(255,107,122,0.16); color: var(--danger); border-color: rgba(255,107,122,0.5); }
+    .btn.active { border-color: var(--gold); background: rgba(245,196,81,0.22); color: var(--gold); }
+    .meta-box { width: 100%; background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; font-size: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .meta-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+    input[type="time"] { background: #050914; color: var(--gold); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 4px 8px; }
+    .status { min-height: 20px; font-size: 12px; color: var(--cyan); text-align: center; }
+    .diag { font-size: 11px; color: var(--muted); text-align: center; }
+    .bar-wrap { height: 8px; background: #050914; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .bar { height: 100%; width: 0%; background: var(--gold); transition: width 0.15s; }
+    .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; max-height: 520px; overflow-y: auto; content-visibility: auto; }
+    .item-btn { width: 100%; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: var(--card); color: var(--cream); cursor: pointer; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+    .item-btn.done { opacity: 0.45; text-decoration: line-through; color: var(--muted); }
+    .item-btn.current { border-color: var(--cyan); }
   </style>
 </head>
-<body class="wa-cyber-bg min-h-screen relative selection:bg-amber-400/30 selection:text-amber-200">
-  <div class="cyber-grid pointer-events-none fixed inset-0 z-0"></div>
-  <canvas id="fireworksCanvas" class="pointer-events-none fixed inset-0 z-30 w-full h-full"></canvas>
-
-  <div class="fixed bottom-3 right-3 z-50 flex items-center gap-2">
-    <button
-      id="simBtn"
-      type="button"
-      title="0:05前からカウントダウンをシミュレート"
-      class="rounded-full border border-cyan-400/40 bg-slate-950/85 px-3 py-1.5 text-[11px] font-medium text-cyan-200 backdrop-blur-md transition hover:border-cyan-300 hover:bg-cyan-950/70 active:scale-95"
-    >
-      SIM 0:05
-    </button>
-    <button
-      id="realTimeBtn"
-      type="button"
-      title="実時刻カウントダウンに戻す"
-      class="hidden rounded-full border border-amber-400/40 bg-slate-950/85 px-3 py-1.5 text-[11px] font-medium text-amber-200 backdrop-blur-md transition hover:border-amber-300 active:scale-95"
-    >
-      REALTIME
-    </button>
-  </div>
-
-  <main class="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8 px-4 py-5 sm:px-6 lg:py-10">
-    <header class="flex flex-col items-center text-center gap-2">
-      <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-xs tracking-widest text-amber-300">
-        <span class="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-pulse"></span>
-        <span>2026 → 2027 大みそか</span>
-      </div>
-      <h1 class="font-mincho text-2xl sm:text-4xl font-extrabold tracking-wider text-amber-100 drop-shadow-[0_0_24px_rgba(245,196,81,0.25)]">
-        除夜の鐘シンセサイザー
-      </h1>
-      <p id="modeIndicator" class="text-xs sm:text-sm text-slate-300/80">
-        JST 2027年元旦までリアルタイム計測中 ・ Space / クリックで打鐘
-      </p>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">2026 → 2027 大みそか（軽量版）</div>
+      <h1>除夜の鐘シンセサイザー</h1>
+      <p class="sub" id="subStatus">JST 2027年元旦まで計測中 ・ Space / 鐘クリックで打鐘</p>
     </header>
 
-    <section
-      aria-label="2027年カウントダウン"
-      class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-indigoMid/75 p-4 sm:p-8 shadow-[0_0_50px_rgba(6,10,24,0.8)] backdrop-blur-xl"
-    >
-      <div id="nyBanner" class="hidden flex-col items-center justify-center py-4 text-center">
-        <p class="text-xs sm:text-sm tracking-[0.35em] text-cyan-300 uppercase mb-2">令和9年 / 2027</p>
-        <h2 class="font-mincho text-3xl sm:text-6xl font-extrabold bg-gradient-to-r from-amber-200 via-amber-400 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(34,243,255,0.35)]">
-          HAPPY NEW YEAR 2027
-        </h2>
-        <p class="mt-3 text-sm text-amber-100/90">新しい一年が、澄んだ鐘の音とともに始まりました。</p>
-      </div>
-
-      <div id="countdownGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-4 text-center">
-        <div class="rounded-2xl border border-white/10 bg-indigoDeep/70 p-3 sm:p-4">
-          <div id="cdDays" class="font-mincho text-3xl sm:text-5xl font-extrabold text-amber-300 tabular-nums">00</div>
-          <div class="mt-1 text-[11px] tracking-widest text-slate-400">DAYS</div>
-        </div>
-        <div class="rounded-2xl border border-white/10 bg-indigoDeep/70 p-3 sm:p-4">
-          <div id="cdHours" class="font-mincho text-3xl sm:text-5xl font-extrabold text-amber-200 tabular-nums">00</div>
-          <div class="mt-1 text-[11px] tracking-widest text-slate-400">HOURS</div>
-        </div>
-        <div class="rounded-2xl border border-white/10 bg-indigoDeep/70 p-3 sm:p-4">
-          <div id="cdMinutes" class="font-mincho text-3xl sm:text-5xl font-extrabold text-amber-100 tabular-nums">00</div>
-          <div class="mt-1 text-[11px] tracking-widest text-slate-400">MINUTES</div>
-        </div>
-        <div class="rounded-2xl border border-cyan-400/25 bg-indigoDeep/70 p-3 sm:p-4">
-          <div id="cdSeconds" class="font-mincho text-3xl sm:text-5xl font-extrabold text-cyan-300 tabular-nums">00</div>
-          <div class="mt-1 text-[11px] tracking-widest text-cyan-200/70">SECONDS</div>
-        </div>
-        <div class="col-span-2 sm:col-span-1 rounded-2xl border border-amber-400/25 bg-indigoDeep/70 p-3 sm:p-4">
-          <div id="cdMillis" class="font-mono text-3xl sm:text-5xl font-bold text-amber-400 tabular-nums">000</div>
-          <div class="mt-1 text-[11px] tracking-widest text-amber-200/70">MS</div>
-        </div>
+    <section class="panel">
+      <div class="cd-grid">
+        <div class="cd-card"><div class="cd-num" id="d">00</div><div class="cd-label">DAYS</div></div>
+        <div class="cd-card"><div class="cd-num" id="h">00</div><div class="cd-label">HOURS</div></div>
+        <div class="cd-card"><div class="cd-num" id="m">00</div><div class="cd-label">MINUTES</div></div>
+        <div class="cd-card sec"><div class="cd-num" id="s">00</div><div class="cd-label">SECONDS</div></div>
+        <div class="cd-card"><div class="cd-num" id="ms">000</div><div class="cd-label">MS</div></div>
       </div>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <section class="lg:col-span-5 flex flex-col items-center rounded-3xl border border-amber-400/25 bg-indigoMid/75 p-5 sm:p-6 backdrop-blur-xl">
-        <div class="w-full flex items-center justify-between mb-3">
+    <section class="bonno-banner" aria-live="polite">
+      <div class="bonno-tag" id="bannerTag">貪・瞋・痴 108</div>
+      <div class="bonno-text" id="bannerText">鐘を鳴らすと、その回数の煩悩がここに表示されます。</div>
+      <div class="bonno-count"><span id="countLabel">0</span> / 108打</div>
+    </section>
+
+    <div class="layout">
+      <section class="panel bell-area">
+        <div class="bell-stage" id="bellStage" title="クリック / タップで打鐘">
+          <svg class="bell-svg" viewBox="0 0 240 190" aria-hidden="true">
+            <ellipse class="ripple" cx="120" cy="116" rx="76" ry="38" />
+            <g class="bell-body">
+              <path d="M104 28 C104 16 136 16 136 28" fill="none" stroke="#d4af37" stroke-width="6" stroke-linecap="round" />
+              <path d="M74 62 C74 36 166 36 166 62 L182 146 C188 158 194 162 194 166 L46 166 C46 162 52 158 58 146 Z" fill="#8d722b" stroke="#f0c95c" stroke-width="2.5" />
+              <line x1="70" y1="68" x2="170" y2="68" stroke="#f0c95c" stroke-width="3" opacity="0.7" />
+              <line x1="63" y1="142" x2="177" y2="142" stroke="#f0c95c" stroke-width="3" opacity="0.7" />
+              <circle cx="120" cy="168" r="10" fill="#5c4324" />
+            </g>
+            <g class="mallet">
+              <line x1="226" y1="162" x2="182" y2="112" stroke="#b9935a" stroke-width="7" stroke-linecap="round" />
+              <ellipse cx="178" cy="108" rx="14" ry="9" transform="rotate(-38 178 108)" fill="#5c4324" stroke="#d4af37" stroke-width="1.5" />
+            </g>
+          </svg>
+          <div class="bell-tap">クリック / タップで打鐘</div>
+        </div>
+
+        <div class="meta-box">
+          <div class="row" id="intervalRow">
+            <button class="btn active" data-sec="60" type="button">60秒</button>
+            <button class="btn" data-sec="30" type="button">30秒</button>
+            <button class="btn" data-sec="10" type="button">10秒</button>
+          </div>
+          <div class="meta-line">
+            <label>終了 <input type="time" id="endTime" value="00:00" /></label>
+            <span>第1打 <strong id="startLabel" style="color:var(--cyan)">22:13:00</strong></span>
+          </div>
+        </div>
+
+        <div class="row" id="actionRow">
+          <button class="btn primary" id="schedBtn" type="button">予約して待機</button>
+          <button class="btn cyan" id="nowBtn" type="button">今すぐ自動打鐘</button>
+        </div>
+
+        <div class="row">
+          <button class="btn" id="syncBtn" type="button">時刻再同期</button>
+          <button class="btn" id="resetBtn" type="button">リセット</button>
+        </div>
+
+        <div class="status" id="status">待機中</div>
+        <div class="diag" id="diag">時計: 端末基準</div>
+      </section>
+
+      <section class="panel">
+        <div class="meta-line" style="margin-bottom:10px">
           <div>
-            <h2 class="font-mincho text-lg font-bold text-amber-200">梵鐘シンセサイザー</h2>
-            <p class="text-xs text-slate-400">基音＋倍音＋FMうなり＋長尺ディケイ</p>
+            <strong>108つの煩悩（貪欲・瞋恚・愚痴）</strong>
+            <div style="font-size:12px;color:var(--muted)">残り <span id="rem">108</span> 個</div>
           </div>
-          <div class="text-right">
-            <span id="strikeCount" class="font-mono text-2xl font-bold text-cyan-300">0</span>
-            <span class="text-xs text-slate-400"> / 108打</span>
-          </div>
+          <button class="btn cyan" id="nextOneBtn" type="button">次の1つを打鐘</button>
         </div>
+        <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+        <ul class="list" id="list"></ul>
+      </section>
+    </div>
+  </div>
 
-        <div class="relative my-3 flex items-center justify-center">
-          <div id="shockwaveRing" class="pointer-events-none absolute h-44 w-44 rounded-full border-2 border-amber-300/70 opacity-0"></div>
-          <button
-            id="bellButton"
-            type="button"
-            aria-label="除夜の鐘を鳴らす"
-            class="group relative flex h-44 w-44 sm:h-52 sm:w-52 flex-col items-center justify-center rounded-full border border-amber-300/40 bg-gradient-to-b from-amber-300/15 via-indigoDeep/90 to-slate-950 shadow-[0_0_45px_rgba(245,196,81,0.18)] transition hover:border-cyan-300/70 hover:shadow-[0_0_55px_rgba(34,243,255,0.22)] focus:outline-none"
-          >
-            <svg id="bellSvg" viewBox="0 0 160 160" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_6px_18px_rgba(245,196,81,0.35)]">
-              <defs>
-                <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ffe599" />
-                  <stop offset="45%" stop-color="#d49b27" />
-                  <stop offset="100%" stop-color="#5c3b09" />
-                </linearGradient>
-              </defs>
-              <path d="M66 24 C66 12, 94 12, 94 24 L98 36 L62 36 Z" fill="url(#bronzeGrad)" />
-              <path d="M52 36 C46 72, 34 106, 22 126 L138 126 C126 106, 114 72, 108 36 Z" fill="url(#bronzeGrad)" stroke="#fef08a" stroke-opacity="0.4" stroke-width="1.5" />
-              <line x1="48" y1="62" x2="112" y2="62" stroke="#22f3ff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4" />
-              <circle cx="106" cy="96" r="9" fill="#fef08a" fill-opacity="0.7" />
-              <rect x="20" y="125" width="120" height="9" rx="4" fill="#9c6b14" />
-            </svg>
-            <span class="mt-1 text-xs font-semibold tracking-widest text-amber-200 group-hover:text-cyan-200 transition">
-              ゴーン (SPACE)
-            </span>
-          </button>
-        </div>
+  <script>
+    const TOTAL = 108;
+    const NEW_YEAR = new Date("2027-01-01T00:00:00+09:00").getTime();
+    const THEMES = [
+      { tag: "貪欲", items: ["もっとお小遣いや物がほしい心", "うまいものを腹いっぱい食べたい欲", "限定品やレア物を独占したい気持ち", "誰よりも褒められたい・目立ちたい欲", "楽していい結果だけ欲しい心", "休みも遊びも削りたくない欲", "お年玉やご褒美を計算する心", "自分の分だけ多めに確保したい欲"] },
+      { tag: "瞋恚", items: ["思い通りにならないとすぐイラつく心", "ちょっとした一言にカチンとくる怒り", "自分ばかり損をしている気がする不満", "順番待ちに耐えられない苛立ち", "テストや勝負の結果を人のせいにする心", "注意されたときに素直になれない反発", "他人を妬む心", "機嫌の悪さを態度に出す弱さ"] },
+      { tag: "愚痴", items: ["「面倒くさい」で最初の一歩を止める心", "現実から目をそらして先延ばしする癖", "同じ失敗を繰り返す愚かさ", "根拠のない自信で油断する心", "根拠のない不安で縮こまる心", "「どうせ無理」と決めつける諦め", "感謝を伝えるタイミングを逃す不器用さ", "夜更かしする愚かさ"] }
+    ];
+    const items = Array.from({ length: TOTAL }, (_, i) => {
+      const g = THEMES[i % 3];
+      return { id: i + 1, tag: g.tag, text: i === TOTAL - 1 ? "むさぼりも怒りも迷いも、ここで一区切り。新しい一年へ。" : g.items[Math.floor(i / 3) % g.items.length], done: false };
+    });
 
-        <!-- 間隔・終了時刻・開始時刻 -->
-        <div class="w-full rounded-2xl border border-white/10 bg-indigoDeep/65 p-3 mb-3 space-y-2.5 text-xs">
-          <div id="intervalGroup" class="grid grid-cols-3 gap-1.5">
-            <button class="interval-btn rounded-lg border border-amber-400 bg-amber-400/20 py-1.5 font-semibold text-amber-200" data-sec="60" type="button">60秒</button>
-            <button class="interval-btn rounded-lg border border-white/10 bg-slate-900/70 py-1.5 text-slate-300" data-sec="30" type="button">30秒</button>
-            <button class="interval-btn rounded-lg border border-white/10 bg-slate-900/70 py-1.5 text-slate-300" data-sec="10" type="button">10秒</button>
-          </div>
-          <div class="flex items-center justify-between text-slate-300">
-            <label class="flex items-center gap-1.5">
-              <span>終了</span>
-              <input id="endTimeInput" type="time" value="00:00" class="rounded-lg border border-white/15 bg-slate-950 px-2 py-1 font-mono text-amber-200" />
-            </label>
-            <span>第1打 <strong id="startTimeLabel" class="font-mono text-cyan-300">22:13:00</strong></span>
-          </div>
-        </div>
+    const $ = (id) => document.getElementById(id);
+    let ctx = null, wakeLock = null, count = 0, intervalSec = 60, mode = "idle", baseStart = 0, nextIndex = 1, offsetMs = 0, lastCurrentId = 0;
+    const nowMs = () => Date.now() + offsetMs;
 
-        <!-- シンセパラメータ -->
-        <div class="w-full space-y-3 text-xs">
-          <div>
-            <div class="flex justify-between text-slate-300 mb-1">
-              <span>基音ピッチ (Hz)</span>
-              <span id="pitchVal" class="font-mono text-amber-300">110 Hz</span>
-            </div>
-            <input id="pitchSlider" type="range" min="73" max="165" value="110" class="w-full accent-amber-400" />
-          </div>
-          <div>
-            <div class="flex justify-between text-slate-300 mb-1">
-              <span>残響ディケイ (秒)</span>
-              <span id="decayVal" class="font-mono text-cyan-300">4.5 s</span>
-            </div>
-            <input id="decaySlider" type="range" min="2.0" max="8.0" step="0.5" value="4.5" class="w-full accent-cyan-400" />
-          </div>
-        </div>
-
-        <!-- 自動予約 / 今すぐ開始 / リセット -->
-        <div class="
+    async function syncClock() {
+      const endpoints = ["https://ntp-a1.nict.go.jp/cgi-bin/json", "https://timeapi.io/api/time/current/zone?timeZone=Asia%2FTokyo"];
+      for (const url of endpoints) {
+        try {
+          const t0 = Date.now();
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const t1 = Date.now();
+          const data = await res.json();
+          const serverMs = typeof data.st === "number" ? data.st * 1000 : Date.parse(data.dateTime || "");
+          if (Number.isFinite(serverMs)) {
+            offsetMs = serverMs - (t0 + t1) / 2;
+            $("diag").textContent = `外部同期 (${Math.round(offsetMs)}
