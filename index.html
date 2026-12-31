@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>2026→2027 除夜の鐘シンセサイザー＆カウントダウン</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mincho: ['"Shippori Mincho"', 'serif'],
+          },
+          colors: {
+            indigoDeep: '#060a18',
+            indigoMid: '#0d1630',
+            goldBell: '#f5c451',
+            neonCyan: '#22f3ff',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-deep: #060a18;
+      --gold: #f5c451;
+      --cyan: #22f3ff;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: #eef4ff;
+      font-family: 'Inter', 'Shippori Mincho', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .wa-cyber-bg {
+      background-image:
+        radial-gradient(circle at 50% 18%, rgba(245, 196, 81, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 72%, rgba(34, 243, 255, 0.12), transparent 42%),
+        linear-gradient(to bottom, #050814, #0a1229 55%, #050814);
+    }
+
+    .cyber-grid {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(34, 243, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 196, 81, 0.05) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 82%);
+    }
+
+    @keyframes bell-swing {
+      0% { transform: rotate(0deg) scale(1); }
+      12% { transform: rotate(-6deg) scale(1.03); }
+      28% { transform: rotate(5deg) scale(1.02); }
+      46% { transform: rotate(-3deg) scale(1.01); }
+      68% { transform: rotate(1.5deg) scale(1); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .bell-struck {
+      animation: bell-swing 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .shockwave {
+      animation: pulse-ring 1.3s ease-out forwards;
+    }
+
+    .bonno-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .bonno-scroll::-webkit-scrollbar-track {
+      background: rgba(13, 22, 48, 0.6);
+      border-radius: 9999px;
+    }
+    .bonno-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 196, 81, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="wa-cyber-bg min-h-screen relative selection:bg-amber-400/30 selection:text-amber-200">
+  <div class="cyber-grid pointer-events-none fixed inset-0 z-0"></div>
+  <canvas id="fireworksCanvas" class="pointer-events-none fixed inset-0 z-30 w-full h-full"></canvas>
+
+  <div class="fixed bottom-3 right-3 z-50 flex items-center gap-2">
+    <button
+      id="simBtn"
+      type="button"
+      title="0:05前からカウントダウンをシミュレート"
+      class="rounded-full border border-cyan-400/40 bg-slate-950/85 px-3 py-1.5 text-[11px] font-medium text-cyan-200 backdrop-blur-md transition hover:border-cyan-300 hover:bg-cyan-950/70 active:scale-95"
+    >
+      SIM 0:05
+    </button>
+    <button
+      id="realTimeBtn"
+      type="button"
+      title="実時刻カウントダウンに戻す"
+      class="hidden rounded-full border border-amber-400/40 bg-slate-950/85 px-3 py-1.5 text-[11px] font-medium text-amber-200 backdrop-blur-md transition hover:border-amber-300 active:scale-95"
+    >
+      REALTIME
+    </button>
+  </div>
+
+  <main class="relative z-10 mx-auto flex max-w-6xl flex-col gap-6 sm:gap-8 px-4 py-5 sm:px-6 lg:py-10">
+    <header class="flex flex-col items-center text-center gap-2">
+      <div class="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-xs tracking-widest text-amber-300">
+        <span class="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-pulse"></span>
+        <span>2026 → 2027 大みそか</span>
+      </div>
+      <h1 class="font-mincho text-2xl sm:text-4xl font-extrabold tracking-wider text-amber-100 drop-shadow-[0_0_24px_rgba(245,196,81,0.25)]">
+        除夜の鐘シンセサイザー
+      </h1>
+      <p id="modeIndicator" class="text-xs sm:text-sm text-slate-300/80">
+        JST 2027年元旦までリアルタイム計測中 ・ Space / クリックで打鐘
+      </p>
+    </header>
+
+    <section
+      aria-label="2027年カウントダウン"
+      class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-indigoMid/75 p-4 sm:p-8 shadow-[0_0_50px_rgba(6,10,24,0.8)] backdrop-blur-xl"
+    >
+      <div id="nyBanner" class="hidden flex-col items-center justify-center py-4 text-center">
+        <p class="text-xs sm:text-sm tracking-[0.35em] text-cyan-300 uppercase mb-2">令和9年 / 2027</p>
+        <h2 class="font-mincho text-3xl sm:text-6xl font-extrabold bg-gradient-to-r from-amber-200 via-amber-400 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(34,243,255,0.35)]">
+          HAPPY NEW YEAR 2027
+        </h2>
+        <p class="mt-3 text-sm text-amber-100/90">新しい一年が、澄んだ鐘の音とともに始まりました。</p>
+      </div>
+
+      <div id="countdownGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-4 text-center">
+        <div class="rounded-2xl border border-white/10 bg-indigoDeep/70 p-3 sm:p-4">
+          <div id="cdDays" class="font-mincho text-3xl sm:text-5xl font-extrabold text-amber-300 tabular-nums">00</div>
+          <div class="mt-1 text-[11px] tracking-widest text-slate-400">DAYS</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-indigoDeep/70 p-3 sm:p-4">
+          <div id="cdHours" class="font-mincho text-3xl sm:text-5xl font-extrabold text-amber-200 tabular-nums">00</div>
+          <div class="mt-1 text-[11px] tracking-widest text-slate-400">HOURS</div>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-indigoDeep/70 p-3 sm:p-4">
+          <div id="cdMinutes" class="font-mincho text-3xl sm:text-5xl font-extrabold text-amber-100 tabular-nums">00</div>
+          <div class="mt-1 text-[11px] tracking-widest text-slate-400">MINUTES</div>
+        </div>
+        <div class="rounded-2xl border border-cyan-400/25 bg-indigoDeep/70 p-3 sm:p-4">
+          <div id="cdSeconds" class="font-mincho text-3xl sm:text-5xl font-extrabold text-cyan-300 tabular-nums">00</div>
+          <div class="mt-1 text-[11px] tracking-widest text-cyan-200/70">SECONDS</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1 rounded-2xl border border-amber-400/25 bg-indigoDeep/70 p-3 sm:p-4">
+          <div id="cdMillis" class="font-mono text-3xl sm:text-5xl font-bold text-amber-400 tabular-nums">000</div>
+          <div class="mt-1 text-[11px] tracking-widest text-amber-200/70">MS</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-5 flex flex-col items-center rounded-3xl border border-amber-400/25 bg-indigoMid/75 p-5 sm:p-6 backdrop-blur-xl">
+        <div class="w-full flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-mincho text-lg font-bold text-amber-200">梵鐘シンセサイザー</h2>
+            <p class="text-xs text-slate-400">基音＋倍音＋FMうなり＋長尺ディケイ</p>
+          </div>
+          <div class="text-right">
+            <span id="strikeCount" class="font-mono text-2xl font-bold text-cyan-300">0</span>
+            <span class="text-xs text-slate-400"> / 108打</span>
+          </div>
+        </div>
+
+        <div class="relative my-3 flex items-center justify-center">
+          <div id="shockwaveRing" class="pointer-events-none absolute h-44 w-44 rounded-full border-2 border-amber-300/70 opacity-0"></div>
+          <button
+            id="bellButton"
+            type="button"
+            aria-label="除夜の鐘を鳴らす"
+            class="group relative flex h-44 w-44 sm:h-52 sm:w-52 flex-col items-center justify-center rounded-full border border-amber-300/40 bg-gradient-to-b from-amber-300/15 via-indigoDeep/90 to-slate-950 shadow-[0_0_45px_rgba(245,196,81,0.18)] transition hover:border-cyan-300/70 hover:shadow-[0_0_55px_rgba(34,243,255,0.22)] focus:outline-none"
+          >
+            <svg id="bellSvg" viewBox="0 0 160 160" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_6px_18px_rgba(245,196,81,0.35)]">
+              <defs>
+                <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe599" />
+                  <stop offset="45%" stop-color="#d49b27" />
+                  <stop offset="100%" stop-color="#5c3b09" />
+                </linearGradient>
+              </defs>
+              <path d="M66 24 C66 12, 94 12, 94 24 L98 36 L62 36 Z" fill="url(#bronzeGrad)" />
+              <path d="M52 36 C46 72, 34 106, 22 126 L138 126 C126 106, 114 72, 108 36 Z" fill="url(#bronzeGrad)" stroke="#fef08a" stroke-opacity="0.4" stroke-width="1.5" />
+              <line x1="48" y1="62" x2="112" y2="62" stroke="#22f3ff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="106" cy="96" r="9" fill="#fef08a" fill-opacity="0.7" />
+              <rect x="20" y="125" width="120" height="9" rx="4" fill="#9c6b14" />
+            </svg>
+            <span class="mt-1 text-xs font-semibold tracking-widest text-amber-200 group-hover:text-cyan-200 transition">
+              ゴーン (SPACE)
+            </span>
+          </button>
+        </div>
+
+        <!-- 間隔・終了時刻・開始時刻 -->
+        <div class="w-full rounded-2xl border border-white/10 bg-indigoDeep/65 p-3 mb-3 space-y-2.5 text-xs">
+          <div id="intervalGroup" class="grid grid-cols-3 gap-1.5">
+            <button class="interval-btn rounded-lg border border-amber-400 bg-amber-400/20 py-1.5 font-semibold text-amber-200" data-sec="60" type="button">60秒</button>
+            <button class="interval-btn rounded-lg border border-white/10 bg-slate-900/70 py-1.5 text-slate-300" data-sec="30" type="button">30秒</button>
+            <button class="interval-btn rounded-lg border border-white/10 bg-slate-900/70 py-1.5 text-slate-300" data-sec="10" type="button">10秒</button>
+          </div>
+          <div class="flex items-center justify-between text-slate-300">
+            <label class="flex items-center gap-1.5">
+              <span>終了</span>
+              <input id="endTimeInput" type="time" value="00:00" class="rounded-lg border border-white/15 bg-slate-950 px-2 py-1 font-mono text-amber-200" />
+            </label>
+            <span>第1打 <strong id="startTimeLabel" class="font-mono text-cyan-300">22:13:00</strong></span>
+          </div>
+        </div>
+
+        <!-- シンセパラメータ -->
+        <div class="w-full space-y-3 text-xs">
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>基音ピッチ (Hz)</span>
+              <span id="pitchVal" class="font-mono text-amber-300">110 Hz</span>
+            </div>
+            <input id="pitchSlider" type="range" min="73" max="165" value="110" class="w-full accent-amber-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>残響ディケイ (秒)</span>
+              <span id="decayVal" class="font-mono text-cyan-300">4.5 s</span>
+            </div>
+            <input id="decaySlider" type="range" min="2.0" max="8.0" step="0.5" value="4.5" class="w-full accent-cyan-400" />
+          </div>
+        </div>
+
+        <!-- 自動予約 / 今すぐ開始 / リセット -->
+        <div class="
