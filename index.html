@@ -2,147 +2,58 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>除夜の鐘シンセサイザー</title>
+  <title>除夜の鐘</title>
   <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0b142a;
-      --card: #091224;
-      --border: rgba(212, 175, 55, 0.28);
-      --text: #eef1f7;
-      --muted: #8b96ad;
-      --gold: #f0c95c;
-      --cream: #efe3bd;
-      --cyan: #48d5e8;
-      --danger: #e06c75;
+    body { margin: 0; background: #070b14; color: #eef4ff; font-family: sans-serif; text-align: center; padding: 40px 16px; }
+    #clock { font-size: 64px; font-weight: 700; color: #f5c451; }
+    #cd { font-size: 24px; color: #22f3ff; margin: 8px 0 28px; }
+    #bell { width: 220px; height: 220px; border-radius: 50%; border: 3px solid #f5c451; background: #101933; color: #fff3c4; font-size: 28px; cursor: pointer; }
+    #bonno { font-size: 22px; margin: 24px auto; max-width: 720px; }
+    button { font-size: 18px; padding: 12px 20px; margin: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="clock">--:--:--</div>
+  <div id="cd">2027年元旦まで --:--:--</div>
+  <button id="bell" type="button">0 / 108<br><span style="font-size:15px">打鐘</span></button>
+  <div id="bonno">貪・瞋・痴 108</div>
+  <div>
+    <button id="auto" type="button">30秒自動</button>
+    <button id="stop" type="button">停止</button>
+    <button id="reset" type="button">リセット</button>
+  </div>
+  <script>
+    const BONNO = ["貪欲：もっと欲しい心", "瞋恚：すぐイラつく心", "愚痴：面倒くさがる心"];
+    let count = 0, timer = null, ctx = null;
+    function sound() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume();
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(110, t);
+      g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 3.6);
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
+    function strike() {
+      sound();
+      count = count >= 108 ? 1 : count + 1;
+      document.getElementById("bell").innerHTML = count + " / 108<br><span style='font-size:15px'>打鐘</span>";
+      document.getElementById("bonno").textContent = "第" + count + "打：" + BONNO[(count - 1) % 3];
     }
-
-    html, body {
-      margin: 0;
-      min-height: 100svh;
-      background: radial-gradient(circle at 50% 14%, rgba(212, 175, 55, 0.14), transparent 46%), var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-    }
-
-    .wrap {
-      max-width: 920px;
-      margin: 0 auto;
-      min-height: 100svh;
-      padding: 28px 24px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(34, 28, 12, 0.65);
-      color: var(--gold);
-      font-size: 14px;
-      letter-spacing: 0.1em;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--cyan);
-    }
-
-    h1 {
-      margin: 0;
-      font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
-      font-size: clamp(36px, 5vw, 56px);
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      color: var(--cream);
-    }
-
-    .subtitle {
-      margin: 0;
-      font-size: 15px;
-      color: var(--muted);
-      min-height: 22px;
-    }
-
-    .bell-stage {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .bell-svg {
-      width: min(380px, 56vw);
-      height: auto;
-      overflow: visible;
-    }
-
-    .bell-body { transform-origin: 120px 26px; }
-    .bell-stage.ringing .bell-body { animation: bellSwing 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-    .mallet { transform-origin: 204px 128px; }
-    .bell-stage.ringing .mallet { animation: malletHit 0.55s ease-out; }
-    .ripple { fill: none; stroke: var(--gold); stroke-width: 2.2; opacity: 0; transform-origin: 120px 116px; }
-    .bell-stage.ringing .ripple { animation: rippleOut 1.2s ease-out; }
-
-    @keyframes bellSwing {
-      0% { transform: rotate(0deg); }
-      15% { transform: rotate(-6deg); }
-      38% { transform: rotate(4.5deg); }
-      62% { transform: rotate(-2.5deg); }
-      84% { transform: rotate(1deg); }
-      100% { transform: rotate(0deg); }
-    }
-    @keyframes malletHit {
-      0% { transform: rotate(0deg); }
-      35% { transform: rotate(-26deg) translateX(-10px); }
-      100% { transform: rotate(0deg); }
-    }
-    @keyframes rippleOut {
-      0% { opacity: 0.75; transform: scale(0.75); }
-      100% { opacity: 0; transform: scale(1.45); }
-    }
-
-    .countdown-frame {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
-      cursor: pointer;
-    }
-
-    .unit-card {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 22px 10px;
-      text-align: center;
-      display
+    document.getElementById("bell").onclick = strike;
+    document.getElementById("auto").onclick = () => { clearInterval(timer); strike(); timer = setInterval(strike, 30000); };
+    document.getElementById("stop").onclick = () => clearInterval(timer);
+    document.getElementById("reset").onclick = () => { clearInterval(timer); count = 0; document.getElementById("bell").innerHTML = "0 / 108<br><span style='font-size:15px'>打鐘</span>"; document.getElementById("bonno").textContent = "貪・瞋・痴 108"; };
+    const ny = new Date("2027-01-01T00:00:00+09:00").getTime();
+    setInterval(() => {
+      const now = Date.now(), d = new Date(now);
+      document.getElementById("clock").textContent = d.toTimeString().slice(0, 8);
+      const diff = Math.max(0, ny - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      document.getElementById("cd").textContent = "2027年元旦まで " + h + ":" + m + ":" + s;
+    }, 500);
+  </script>
+</body>
+</html>
